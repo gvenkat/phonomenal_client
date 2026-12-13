@@ -3,7 +3,7 @@
 module Phonomenal
   # :nodoc:
   module CampaignContext
-    def campaign
+    def campaign # rubocop:disable Metrics/MethodLength
       @campaign ||= Phonomenal::ApiHandler.new(
         client: self,
         path: "campaign",
@@ -11,6 +11,8 @@ module Phonomenal
         singular: true
       ).tap do |handler|
         handler.add_method!(method_name: :clear_webhooks, method: :delete, url_path: "webhooks")
+        # AI calls handed to agents: whether one would reach an agent now
+        handler.add_method!(method_name: :agent_handoff, method: :get)
         handler.extend(CampaignVoiceMessageAudio)
         handler.extend(CampaignIvr)
       end

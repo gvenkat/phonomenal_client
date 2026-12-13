@@ -375,4 +375,22 @@ RSpec.describe Phonomenal::Client do
 
     expect(client.voice_messages.list.code).to eq(200)
   end
+  describe "AI calls handed to agents" do
+    let(:json) { { "Content-Type" => "application/json" } }
+
+    it "reads whether a handoff would reach an agent" do
+      stub_request(:get, "https://phonomenal.voizworks.com/api/v1/campaign/agent_handoff")
+        .to_return(status: 200, headers: json,
+                   body: { success: true, agent_handoff: { status: "queue", waiting: 2 } }.to_json)
+
+      expect(client.campaign.agent_handoff.json.dig("agent_handoff", "status")).to eq("queue")
+    end
+
+    it "lists a call's transfers and handoffs" do
+      stub_request(:get, "https://phonomenal.voizworks.com/api/v1/calls/abc/transfers")
+        .to_return(status: 200, body: { success: true, transfers: [{ kind: "ai_handoff" }] }.to_json, headers: json)
+
+      expect(client.calls.transfers("abc").json["transfers"].first["kind"]).to eq("ai_handoff")
+    end
+  end
 end

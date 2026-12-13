@@ -121,9 +121,34 @@ client.campaign.clear_webhooks
 | `use_sticky_agents` | boolean | |
 | `use_fresh_rnr_ratio` | boolean | |
 | `fresh_lead_priority` | decimal | 0.0–1.0 |
+| `agent_handoff_enabled` | boolean | streaming campaigns: the AI may hand calls to agents |
+| `agent_handoff_queue_enabled` | boolean | with nobody free, the lead waits with hold music |
+| `agent_handoff_queue_size` | integer | 1–100: leads waiting at once |
+| `agent_handoff_max_wait_seconds` | integer | 10–1800 |
+| `agent_handoff_ring_seconds` | integer | 5–60: how long an agent's phone rings |
+| `agent_handoff_hold_audio_id` | integer | an audio file of the campaign; blank for default music on hold |
+| `agent_handoff_unavailable_message` | string | what a lead hears when nobody can take the call |
 
 `client.campaign.show` and `client.campaign.update` both target `/api/v1/campaign` under the
 campaign key currently in use.
+
+### Handing AI calls to agents
+
+A `streaming` campaign with `agent_handoff_enabled` lets its AI hand live calls to the campaign's
+agents, with an optional queue and hold music (see Phonomenal's `docs/API.md`, "Handing AI calls
+to agents").
+
+```ruby
+client.campaign.update({ campaign: { agent_handoff_enabled: true, agent_handoff_queue_enabled: true,
+                                     agent_handoff_queue_size: 5, agent_handoff_max_wait_seconds: 120 } })
+
+# What the AI can promise the lead right now
+client.campaign.agent_handoff.json["agent_handoff"]
+# => { "status" => "queue", "free_agents" => 0, "waiting" => 2, "queue_size" => 5, ... }
+
+# A call's transfers and handoffs
+client.calls.transfers(call_id).json["transfers"]
+```
 
 ### Sessions
 

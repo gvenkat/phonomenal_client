@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-14
+
+### Added
+- AI calls handed to agents: `streaming` campaigns take `agent_handoff_enabled`,
+  `agent_handoff_queue_enabled`, `agent_handoff_queue_size`, `agent_handoff_max_wait_seconds`,
+  `agent_handoff_ring_seconds`, `agent_handoff_hold_audio_id` and
+  `agent_handoff_unavailable_message`, and the campaign's JSON shows them under `agent_handoff`.
+- `campaign.agent_handoff` says whether a handoff now would reach an agent: `status` is
+  `available`, `queue`, `unavailable` or `disabled`, with `free_agents`, `waiting` and the queue
+  settings.
+- `calls.transfers(call_id)` lists a call's transfers and AI handoffs.
+- The call control webhook gets `agent_handoff_requested`, `_queued`, `_ringing`, `_connected`
+  and `_failed`, and streaming calls' lifecycle webhooks carry `agent_handoff`.
+
 ## [0.10.0] - 2026-11-16
 
 ### Added
